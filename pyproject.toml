@@ -1,0 +1,19 @@
+[project]
+name = "embeddings"
+version = "0.1.0"
+description = "Modular word-embedding utilities with CLI and Streamlit frontend."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "gensim",
+    "numpy",
+    "streamlit",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

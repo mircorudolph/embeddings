@@ -1,0 +1,36 @@
+---
+description: Enforce minimal uv dependency structure for new Python projects
+alwaysApply: true
+---
+
+# Minimal `uv` Dependency Policy
+
+When creating a new Python project or adding packages with `uv`, keep dependency management minimal.
+
+- Use only two dependency groups:
+  - Runtime dependencies in `[project].dependencies`
+  - Development/test dependencies in `[dependency-groups].dev`
+- Do not add extra groups (`lint`, `docs`, `ci`, etc.) unless explicitly requested.
+- Do not add `[project.optional-dependencies]` unless explicitly requested.
+- Keep `pyproject.toml` minimal and readable, matching this structure:
+
+```toml
+[project]
+name = "<project-name>"
+version = "0.1.0"
+description = "<short description>"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # runtime deps only
+]
+
+[dependency-groups]
+dev = [
+    # test/dev deps only
+]
+```
+
+- When using `uv`, prefer:
+  - `uv add <package>` for runtime deps
+  - `uv add --dev <package>` for development deps

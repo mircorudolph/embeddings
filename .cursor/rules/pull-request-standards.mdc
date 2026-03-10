@@ -1,0 +1,68 @@
+---
+description: Standards for creating or automating pull requests (titles, descriptions, GitHub MCP)
+alwaysApply: false
+---
+
+# Pull Request Standards
+
+When creating or automating a PR (e.g. via GitHub MCP), follow these conventions.
+
+## Derive context from the repo
+
+Do **not** ask for owner, repo, or base branch. Derive them:
+
+- **Owner & repo:** From `git remote get-url origin` (e.g. `https://github.com/Open-Earth-Foundation/CityCatalyst.git` → owner `Open-Earth-Foundation`, repo `CityCatalyst`).
+- **Head:** Current branch from `git rev-parse --abbrev-ref HEAD`.
+- **Base:** Default branch from `git symbolic-ref refs/remotes/origin/HEAD` (e.g. `refs/remotes/origin/develop` → base `develop`).
+
+Use these values when calling GitHub MCP `create_pull_request`.
+
+## PR title
+
+- **Short:** One line, under ~72 characters.
+- **Descriptive:** State what the PR does, not how.
+- **Ticket when relevant:** Prefix with ticket id if the branch or work is tied to one (e.g. `ON-5396: MEED high-level implementation`).
+- Prefer imperative: "Add X", "Fix Y", "Update Z".
+
+**Examples**
+
+- `ON-5396: MEED high-level implementation – pipeline and architecture`
+- `Fix inventory API null path handling`
+- `Add version history tests`
+
+## PR description (body)
+
+Keep the body **short and concise**. Use this structure:
+
+1. **Summary** (1–3 sentences): What this PR does and why.
+2. **Changes** (optional): Bullet list of main changes; only if it adds clarity.
+3. **Commits** (optional): Short list of commit subjects when auto-generating from `git log origin/<base>..HEAD --oneline`.
+
+Do not duplicate the full diff or long prose. No generic checklists unless the project requires them.
+
+**Example**
+
+```markdown
+## Summary
+
+Adds basic MEED pipeline frontend with stubs and mock data, plus architecture and implementation plan.
+
+## Changes
+
+- Pipeline frontend with stubs and mock values
+- Implementation plan and architecture doc
+- Sample data for development
+
+## Commits (4)
+
+- chore: implemented basic pipeline frontend with stubs and mock data
+- chore: updated implementation plan and uploaded sample data
+- chore: added architecture and implementation plan
+- chore: updated gitignore for cursor rules and agents md
+```
+
+## When using GitHub MCP
+
+- Prefer `create_pull_request` with the derived `owner`, `repo`, `head`, `base`, and generated `title` and `body`.
+- Generate the body from commit history when appropriate: `git log origin/<base>..HEAD --oneline -20` and optionally `--pretty=format:"%s%n%b"` for a bit more context.
+- If the user only wanted a draft or a specific base/head, use `draft: true` or override base/head as requested.
