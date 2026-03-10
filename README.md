@@ -26,6 +26,11 @@ pip install -e .
 python -m streamlit run app/scripts/streamlit_app.py
 ```
 
+Notes:
+- The app shows a dropdown with all downloadable gensim models.
+- Models are not all loaded at startup. Only the model you select is loaded.
+- First load downloads the model; later runs use the local cache (`.cache/gensim-data` by default).
+
 ### CLI
 
 Show a word vector:
@@ -44,6 +49,18 @@ Word math:
 
 ```bash
 python -m app.scripts.word_vectors_cli math --expression "king - man + woman" --topn 5
+```
+
+Preload model(s) into cache:
+
+```bash
+python -m app.scripts.preload_models --model-names glove-wiki-gigaword-300
+```
+
+List available models:
+
+```bash
+python -m app.scripts.preload_models --list
 ```
 
 ## Docker

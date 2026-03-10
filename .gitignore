@@ -15,6 +15,7 @@ __pycache__/
 
 # Runtime artifacts
 logs/
+.cache/
 
 # Implementation plan
 implementation-plan.md

@@ -23,7 +23,12 @@ from app.modules.word_vectors.module import (
     get_word_vector,
     word_math_from_expression,
 )
-from app.services.embedding_service import DEFAULT_MODEL_NAME, load_embedding_model
+from app.services.embedding_service import (
+    DEFAULT_MODEL_NAME,
+    GENSIM_DATA_DIR,
+    get_available_model_names,
+    load_embedding_model,
+)
 from app.utils.logging_config import setup_logger
 
 setup_logger()
@@ -35,6 +40,12 @@ DISPLAY_DECIMALS = 2
 def get_model(model_name: str):
     """Load and cache the selected embedding model for the UI session."""
     return load_embedding_model(model_name)
+
+
+@st.cache_data(show_spinner=False)
+def get_model_options() -> list[str]:
+    """Fetch available downloadable model names."""
+    return get_available_model_names()
 
 
 def render_word_vector_tab(model_name: str) -> None:
@@ -109,7 +120,17 @@ def main() -> None:
     st.caption("Explore vectors, similarity, and arithmetic with pretrained GloVe embeddings.")
 
     st.sidebar.header("Model")
-    model_name = st.sidebar.text_input("gensim model name", value=DEFAULT_MODEL_NAME)
+    try:
+        model_options = get_model_options()
+    except Exception as error:  # noqa: BLE001
+        logger.exception("Failed to fetch model catalog")
+        st.sidebar.error(f"Could not fetch model list: {error}")
+        st.stop()
+
+    default_index = model_options.index(DEFAULT_MODEL_NAME) if DEFAULT_MODEL_NAME in model_options else 0
+    model_name = st.sidebar.selectbox("Available models", options=model_options, index=default_index)
+    st.sidebar.caption(f"Models are cached locally in `{GENSIM_DATA_DIR}`.")
+    st.sidebar.caption("The selected model is downloaded the first time, then reused from cache.")
 
     try:
         model = get_model(model_name)
